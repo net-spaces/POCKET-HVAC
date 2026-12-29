@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>POCKET HVAC | Instrumento Técnico MEP y Anexos Word</title>
+    <meta name="description" content="Calculadoras HVAC/MEP gratuitas con vista previa dinámica de Informe Ejecutivo y Memoria Técnica en Word.">
+    <meta name="theme-color" content="#11161f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="POCKET HVAC">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="/POCKET-HVAC/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/POCKET-HVAC/icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/POCKET-HVAC/icons/icon-192.png">
+    <link rel="apple-touch-startup-image" href="/POCKET-HVAC/splash-pocket-hvac.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-slate: #0b0e13;
+            --bg-panel: #11161f;
+            --bg-card: #161d29;
+            --bg-field: #0c1017;
+            --line-hair: rgba(148, 163, 184, 0.16);
+            --line-strong: rgba(148, 163, 184, 0.28);
+            --ink-main: #eef2f7;
+            --ink-muted: #93a1b5;
+            --tool-accent: #3b82f6;
+            --tool-soft: rgba(59, 130, 246, 0.14);
+            --ok: #10b981;
+            --warn: #d97706;
+            --alert: #e11d48;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+        }
+
+        body[data-tool="conductos"] { --tool-accent: #3b82f6; --tool-soft: rgba(59, 130, 246, 0.14); }
+        body[data-tool="climatizacion"] { --tool-accent: #06b6d4; --tool-soft: rgba(6, 182, 212, 0.14); }
+        body[data-tool="bombas"] { --tool-accent: #6366f1; --tool-soft: rgba(99, 102, 241, 0.14); }
+        body[data-tool="ventilacion"] { --tool-accent: #10b981; --tool-soft: rgba(16, 185, 129, 0.14); }
+        body[data-tool="aerotermia"] { --tool-accent: #ea580c; --tool-soft: rgba(234, 88, 12, 0.14); }
+        body[data-tool="electricidad"] { --tool-accent: #d97706; --tool-soft: rgba(217, 119, 6, 0.14); }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-slate);
+            color: var(--ink-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Portada / Splash sin pantallazo negro */
+        .app-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0b0e13;
+            display: grid;
+            place-items: center;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .app-splash img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .app-splash.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-skip {
+            position: absolute;
+            bottom: calc(24px + env(safe-area-inset-bottom));
+            right: 18px;
+            background: rgba(17, 22, 31, 0.88);
+            color: #eef2f7;
+            border: 1px solid rgba(148, 163, 184, 0.38);
+            border-radius: 999px;
+            padding: 8px 15px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bench-bg {
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(11, 14, 19, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line-hair);
+        }
+
+        .topbar-inner {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 10px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 10px; }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #080a0e;
+            border: 1px solid var(--line-strong);
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .brand-name { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
+        .brand-sub { font-size: 11px; color: var(--ink-muted); }
+
+        .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        .seg-switch {
+            display: inline-flex;
+            background: var(--bg-panel);
+            border: 1px solid var(--line-hair);
+            border-radius: var(--radius-md);
+            padding: 2px;
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--ink-muted);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .seg-btn.active { background: var(--tool-accent); color: #ffffff; }
+
+        .page-wrap { max-width: 1380px; margin: 0 auto; padding: 16px 16px 48px; }
+
+        .tool-rail {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 1024px) { .tool-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 600px) { .tool-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+        .tool-btn {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-align: left;
+            background: var(--bg-panel);
+            border: 1px solid var(--line-hair);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            color: var(--ink-main);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .tool-btn:hover { border-color: var(--line-strong); }
+        .tool-btn.active {
+            background: var(--bg-card);
+            border-color: var(--tool-accent);
+            box-shadow: inset 3px 0 0 var(--tool-accent);
+        }
+
+        .tool-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .tool-btn-title { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+        .tool-btn-meta { font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
+
+        .bench-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 1080px) { .bench-grid { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--line-hair);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+        }
+
+        .panel-sticky { position: sticky; top: 68px; }
+        @media (max-width: 1080px) { .panel-sticky { position: static; } }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--line-hair);
+        }
+
+        .panel-title { font-size: 17px; font-weight: 800; margin: 0; }
+        .panel-desc { font-size: 12px; color: var(--ink-muted); margin: 3px 0 0; }
+
+        .norm-chip {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: var(--tool-soft);
+            color: var(--ink-main);
+            border: 1px solid var(--line-hair);
+        }
+
+        .tool-intro {
+            background: var(--bg-field);
+            border: 1px solid var(--line-hair);
+            border-left: 3px solid var(--tool-accent);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: var(--ink-muted);
+            line-height: 1.48;
+        }
+        .tool-intro strong { color: var(--ink-main); }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--line-hair);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-muted);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+
+        @media (max-width: 760px) {
+            .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-3 { grid-template-columns: 1fr; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .lbl { display: block; font-size: 11.5px; color: var(--ink-muted); margin-bottom: 4px; }
+
+        .inp, .sel {
+            width: 100%;
+            background: var(--bg-field);
+            border: 1px solid var(--line-hair);
+            color: var(--ink-main);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+
+        .inp:focus, .sel:focus { outline: none; border-color: var(--tool-accent); }
+
+        .btn-run {
+            width: 100%;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 13.5px;
+            font-weight: 700;
+            background: var(--tool-accent);
+            color: #ffffff;
+            cursor: pointer;
+            margin: 4px 0 12px;
+        }
+
+        .btn-run:hover { filter: brightness(1.08); }
+
+        .btn-mini-add {
+            border: 1px solid var(--line-strong);
+            background: var(--bg-field);
+            color: var(--ink-main);
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-mini-del {
+            border: none;
+            background: rgba(225, 29, 72, 0.14);
+            color: #fda4af;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tbl-wrap { overflow-x: auto; }
+        table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        table.tbl th {
+            text-align: left;
+            padding: 6px;
+            font-size: 10.5px;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            border-bottom: 1px solid var(--line-hair);
+        }
+        table.tbl td { padding: 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
+        table.tbl input, table.tbl select {
+            width: 100%;
+            min-width: 68px;
+            background: var(--bg-field);
+            border: 1px solid var(--line-hair);
+            color: var(--ink-main);
+            border-radius: 7px;
+            padding: 5px 7px;
+            font-size: 12px;
+        }
+
+        .gauge-box {
+            background: var(--bg-field);
+            border: 1px solid var(--line-hair);
+            border-radius: var(--radius-md);
+            padding: 11px 13px;
+            margin-bottom: 12px;
+        }
+        .gauge-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; margin-bottom: 7px; }
+        .gauge-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+        .gauge-fill { height: 100%; width: 45%; background: var(--ok); transition: width 0.25s ease, background-color 0.25s ease; }
+
+        .metric { background: var(--bg-field); border: 1px solid var(--line-hair); border-radius: var(--radius-md); padding: 10px 12px; }
+        .metric-lbl { font-size: 10.5px; text-transform: uppercase; color: var(--ink-muted); }
+        .metric-val { font-size: 15px; font-weight: 700; margin-top: 3px; }
+        .metric-sub { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+
+        .warn-strip {
+            background: rgba(217, 119, 6, 0.14);
+            border: 1px solid rgba(217, 119, 6, 0.4);
+            color: #fcd34d;
+            border-radius: var(--radius-md);
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .doc-switch { display: flex; gap: 6px; margin-bottom: 12px; }
+        .doc-switch-btn {
+            flex: 1;
+            border: 1px solid var(--line-hair);
+            background: var(--bg-field);
+            color: var(--ink-muted);
+            border-radius: var(--radius-md);
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .doc-switch-btn.active { background: var(--tool-soft); border-color: var(--tool-accent); color: var(--ink-main); }
+
+        .folio-a4 {
+            background: #fcfcfd;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+        .folio-a4.clamped { max-height: 410px; }
+        .folio-inner { padding: 14px 16px 18px; }
+
+        .cajetin {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 0.8fr;
+            border: 1.5px solid #1e293b;
+            background: #f8fafc;
+            margin-bottom: 11px;
+            font-size: 10.5px;
+        }
+        .cajetin-cell { padding: 6px 8px; border-right: 1px solid #cbd5e1; }
+        .cajetin-cell:last-child { border-right: none; }
+        .cajetin-k { font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+        .cajetin-v { font-weight: 800; color: #0f172a; margin-top: 1px; }
+
+        .folio-sec { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin: 9px 0 4px; }
+        .folio-p { font-size: 11px; line-height: 1.45; color: #334155; margin: 0 0 6px; }
+        .folio-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; margin: 4px 0 8px; }
+        .folio-tbl th { background: #e2e8f0; color: #0f172a; text-align: left; padding: 4px 6px; border: 1px solid #94a3b8; }
+        .folio-tbl td { padding: 4px 6px; border: 1px solid #cbd5e1; color: #1e293b; }
+
+        .folio-fade {
+            position: absolute;
+            inset-x: 0;
+            bottom: 0;
+            height: 108px;
+            background: linear-gradient(to bottom, rgba(252, 252, 253, 0) 0%, rgba(252, 252, 253, 0.92) 60%, #fcfcfd 100%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 10px;
+        }
+        .folio-a4:not(.clamped) .folio-fade { display: none; }
+
+        .btn-folio-expand {
+            border: 1px solid #0f172a;
+            background: #0f172a;
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 5px 13px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .cta-pair { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .cta-btn { flex: 1; min-width: 170px; text-decoration: none; text-align: center; border-radius: var(--radius-md); padding: 10px 12px; font-size: 12.5px; font-weight: 800; }
+        .cta-single { background: var(--tool-accent); color: #ffffff; }
+        .cta-pack { background: var(--ok); color: #05140e; }
+
+        .store-box { margin-top: 18px; background: var(--bg-panel); border: 1px solid var(--line-hair); border-radius: var(--radius-lg); padding: 16px; }
+        .store-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+        .cycle-badge { font-size: 12px; background: var(--bg-card); border: 1px solid var(--line-hair); border-radius: 999px; padding: 5px 11px; }
+        .store-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        @media (max-width: 900px) { .store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 560px) { .store-grid { grid-template-columns: 1fr; } }
+
+        .store-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            text-decoration: none;
+            background: var(--bg-card);
+            border: 1px solid var(--line-hair);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            color: var(--ink-main);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .store-item:hover { border-color: var(--tool-accent); }
+
+        .install-box { margin-top: 12px; background: var(--bg-card); border: 1px solid var(--line-hair); border-radius: var(--radius-md); padding: 12px 14px; }
+        .install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+        @media (max-width: 680px) { .install-grid { grid-template-columns: 1fr; } }
+        .install-card { background: var(--bg-field); border: 1px solid var(--line-hair); border-radius: var(--radius-md); padding: 10px 12px; font-size: 12px; }
+        .install-card-title { font-weight: 800; font-size: 12px; color: var(--ink-main); margin-bottom: 5px; }
+        .install-steps { margin: 0; padding-left: 16px; color: var(--ink-muted); font-size: 11.5px; line-height: 1.45; }
+        .install-steps li { margin-bottom: 2px; }
+
+        body.mode-app .store-box { display: none; }
+        body.mode-app .page-wrap { max-width: 416px; padding: 12px 10px 88px; }
+        body.mode-app .tool-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        body.mode-app .tool-btn { padding: 8px 9px; }
+        body.mode-app .tool-btn-meta { display: none; }
+        body.mode-app .bench-grid { display: block; }
+        body.mode-app .panel { border-radius: 24px; padding: 14px; }
+
+        .app-dock { display: none; }
+        body.mode-app .app-dock {
+            position: fixed;
+            left: 50%;
+            bottom: 12px;
+            transform: translateX(-50%);
+            z-index: 50;
+            display: flex;
+            gap: 4px;
+            background: rgba(17, 22, 31, 0.94);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--line-strong);
+            border-radius: 999px;
+            padding: 5px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+        }
+        .app-dock-btn { border: none; background: transparent; color: var(--ink-muted); padding: 8px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .app-dock-btn.active { background: var(--tool-accent); color: #ffffff; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="bench-bg" data-tool="conductos">
+
+    <!-- PORTADA / CARGA INICIAL -->
+    <div id="appSplash" class="app-splash" aria-hidden="true">
+        <img src="/POCKET-HVAC/splash-pocket-hvac.jpg" alt="POCKET HVAC — Instrumento Técnico MEP">
+        <button type="button" class="splash-skip" onclick="hideSplash()">Entrar</button>
+    </div>
+
+    <!-- CABECERA -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-mark" aria-label="Logo POCKET HVAC">
+                    <img
+                        src="/POCKET-HVAC/icons/icon-192.png"
+                        alt="POCKET HVAC"
+                        width="38"
+                        height="38"
+                        style="width:100%;height:100%;object-fit:cover;"
+                        onerror="this.style.display='none';document.getElementById('svgMark').style.display='block';"
+                    >
+                    <svg id="svgMark" viewBox="0 0 64 64" width="32" height="32" style="display:none;" fill="none">
+                        <circle cx="32" cy="32" r="27" stroke="#cbd5e1" stroke-width="2.4" stroke-dasharray="145 14"/>
+                        <path d="M20 20V44M13 26L27 38M27 26L13 38" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M41 13C41 13 50 23 50 33.5C50 41 44.2 47 37.5 47C32.5 47 29 43 29 38.5C29 34.5 32 31.5 34.5 29.5C34 32.5 36 34.5 38 34.5C40.5 34.5 42 32 42 28.5C42 22 39 17.5 41 13Z" fill="#ea580c"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-name">POCKET HVAC</div>
+                    <div class="brand-sub">Instrumento MEP · htoolspro@gmail.com</div>
+                </div>
+            </div>
+
+            <div class="top-controls">
+                <div class="seg-switch" role="group" aria-label="Vista Web o Modo App">
+                    <button id="btnViewWeb" type="button" class="seg-btn active" onclick="setMode('web')">Vista Web</button>
+                    <button id="btnViewApp" type="button" class="seg-btn" onclick="setMode('app')">Modo App</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-wrap">
+        <nav class="tool-rail" aria-label="Herramientas HVAC">
+            <button id="rail-conductos" type="button" class="tool-btn active" onclick="selectTool('conductos')">
+                <span class="tool-dot" style="background:#3b82f6;"></span>
+                <div><div class="tool-btn-title">Conductos</div><div class="tool-btn-meta">Huebscher · Darcy</div></div>
+            </button>
+            <button id="rail-climatizacion" type="button" class="tool-btn" onclick="selectTool('climatizacion')">
+                <span class="tool-dot" style="background:#06b6d4;"></span>
+                <div><div class="tool-btn-title">Climatización</div><div class="tool-btn-meta">2 y 4 tubos</div></div>
+            </button>
+            <button id="rail-bombas" type="button" class="tool-btn" onclick="selectTool('bombas')">
+                <span class="tool-dot" style="background:#6366f1;"></span>
+                <div><div class="tool-btn-title">Bombas</div><div class="tool-btn-meta">Tramos · m.c.a</div></div>
+            </button>
+            <button id="rail-ventilacion" type="button" class="tool-btn" onclick="selectTool('ventilacion')">
+                <span class="tool-dot" style="background:#10b981;"></span>
+                <div><div class="tool-btn-title">Ventilación</div><div class="tool-btn-meta">UTA · Zonas</div></div>
+            </button>
+            <button id="rail-aerotermia" type="button" class="tool-btn" onclick="selectTool('aerotermia')">
+                <span class="tool-dot" style="background:#ea580c;"></span>
+                <div><div class="tool-btn-title">Aerotermia</div><div class="tool-btn-meta">Sala · ACS</div></div>
+            </button>
+            <button id="rail-electricidad" type="button" class="tool-btn" onclick="selectTool('electricidad')">
+                <span class="tool-dot" style="background:#d97706;"></span>
+                <div><div class="tool-btn-title">Electricidad</div><div class="tool-btn-meta">REBT · 3G/5G</div></div>
+            </button>
+        </nav>
+
+        <div class="bench-grid">
+            <section id="paneCalc" class="panel">
+                <!-- 1. CONDUCTOS -->
+                <div id="view-conductos" class="calc-view">
+                    <div class="tool-intro"><strong>Para qué sirve:</strong> Calcula la sección rectangular o circular de un tramo de conducto por fricción o velocidad, estima su pérdida Darcy y reparte el caudal entre difusores y rejillas.</div>
+                    <div class="panel-header">
+                        <div>
+                            <h1 class="panel-title">Conductos y Terminales</h1>
+                            <p class="panel-desc">Dimensionado aerodinámico por fricción/velocidad, diámetro equivalente y unidades terminales</p>
+                        </div>
+                        <span class="norm-chip mono">RITE IT 1.2.4.2</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-label">1. Conducto principal</div>
+                            <div class="grid-2">
+                                <div><label class="lbl">Caudal tramo (m³/h)</label><input id="c_q_m3h" type="number" value="1500" oninput="calcConductos()" class="inp mono"></div>
+                                <div><label class="lbl">Máx. fricción (Pa/m)</label><input id="c_dp_max" type="number" step="0.1" value="1.5" oninput="calcConductos()" class="inp mono"></div>
+                                <div><label class="lbl">Vel. límite (m/s)</label><input id="c_v_max" type="number" step="0.1" value="6.0" oninput="calcConductos()" class="inp mono"></div>
+                                <div><label class="lbl">Tipo conducto</label><select id="c_tipo" onchange="toggleConductoAlt();calcConductos();" class="sel mono"><option value="R" selected>Rectangular</option><option value="C">Circular</option></select></div>
+                            </div>
+                            <div id="c_alt_wrap" style="margin-top:10px;"><label class="lbl">Altura fija diseño (mm)</label><input id="c_h_mm" type="number" step="50" value="250" oninput="calcConductos()" class="inp mono"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-label">2. Elementos terminales</div>
+                            <div style="margin-bottom:10px;"><label class="lbl">Tipo de impulsión</label><select id="c_tipo_imp" onchange="calcConductos()" class="sel mono"><option value="dif_circ" selected>Difusores circulares</option><option value="dif_cuad">Difusores cuadrados</option><option value="rejilla">Rejillas</option></select></div>
+                            <div class="grid-2">
+                                <div><label class="lbl">Máx. m³/h × imp.</label><input id="c_q_max_imp" type="number" value="400" oninput="calcConductos()" class="inp mono"></div>
+                                <div><label class="lbl">Máx. m³/h × ret.</label><input id="c_q_max_ret" type="number" value="800" oninput="calcConductos()" class="inp mono"></div>
+                                <div><label class="lbl">Vel. cuello imp. (m/s)</label><input id="c_v_cuello_imp" type="number" step="0.1" value="2.5" oninput="calcConductos()" class="inp mono"></div>
+                                <div><label class="lbl">Vel. facial ret. (m/s)</label><input id="c_v_cuello_ret" type="number" step="0.1" value="2.0" oninput="calcConductos()" class="inp mono"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-run" onclick="calcConductos()">Calcular distribución completa</button>
+                    <div id="c_warn" class="warn-strip hidden">Conducto condicionado por velocidad máxima acústica.</div>
+                    <div class="gauge-box"><div class="gauge-top"><span style="color:var(--ink-muted);">Régimen acústico / de velocidad respecto al límite</span><strong id="c_gauge_txt" class="mono">--</strong></div><div class="gauge-track"><div id="c_gauge_bar" class="gauge-fill"></div></div></div>
+                    <div class="grid-4" style="margin-bottom:10px;">
+                        <div class="metric"><div class="metric-lbl">Tamaño fabricación</div><div id="c_r_dim" class="metric-val mono">--</div></div>
+                        <div class="metric"><div class="metric-lbl">D. equivalente</div><div id="c_r_deq" class="metric-val mono">--</div></div>
+                        <div class="metric"><div class="metric-lbl">Velocidad flujo</div><div id="c_r_vel" class="metric-val mono">--</div></div>
+                        <div class="metric"><div class="metric-lbl">Fricción Darcy</div><div id="c_r_dp" class="metric-val mono" style="color:var(--ok);">--</div></div>
+                    </div>
+                    <div class="grid-4">
+                        <div class="metric"><div class="metric-lbl">Uds. impulsión</div><div id="c_r_num_imp" class="metric-val mono" style="color:var(--ok);">--</div><div id="c_r_txt_imp" class="metric-sub mono">--</div></div>
+                        <div class="metric"><div class="metric-lbl">Dim. impulsión</div><div id="c_r_cuello_imp" class="metric-val mono">--</div><div id="c_r_v_imp" class="metric-sub mono">--</div></div>
+                        <div class="metric"><div class="metric-lbl">Uds. retorno</div><div id="c_r_num_ret" class="metric-val mono" style="color:var(--warn);">--</div><div id="c_r_txt_ret" class="metric-sub mono">--</div></div>
+                        <div class="metric"><div class="metric-lbl">Dim. retorno</div><div id="c_r_cuello_ret" class="metric-val mono">--</div><div id="c_r_v_ret" class="metric-sub mono">--</div></div>
+                    </div>
+                </div>
+
+                <!-- 2. CLIMATIZACIÓN -->
+                <div id="view-climatizacion" class="calc-view hidden">
+                    <div class="tool-intro"><strong>Para qué sirve:</strong> Suma cargas térmicas por zonas con simultaneidad para redes de 2 o 4 tubos, obteniendo caudales, depósito de inercia (15 L/kW) y diámetros de colector.</div>
+                    <div class="panel-header"><div><h1 class="panel-title">Redes de Climatización (2 y 4 Tubos)</h1><p class="panel-desc">Cálculo multizona dinámico, potencias simultáneas, inercia (15 L/kW) y colectores</p></div><span class="norm-chip mono">RITE · Hidrónico</span></div>
+                    <div class="card"><label class="lbl">Configuración del sistema hidráulico</label><select id="cl_sistema" onchange="calcClimatizacion()" class="sel mono"><option value="4" selected>Sistema a 4 tubos (Frío y calor simultáneo — doble red)</option><option value="2">Sistema a 2 tubos (Frío o calor estacional — red única)</option></select></div>
+                    <div class="card"><div class="card-label">Parámetros globales</div><div class="grid-6"><div><label class="lbl">Imp. frío (°C)</label><input id="cl_imp_f" type="number" value="7" oninput="calcClimatizacion()" class="inp mono"></div><div><label class="lbl">Ret. frío (°C)</label><input id="cl_ret_f" type="number" value="12" oninput="calcClimatizacion()" class="inp mono"></div><div><label class="lbl">Imp. calor (°C)</label><input id="cl_imp_c" type="number" value="45" oninput="calcClimatizacion()" class="inp mono"></div><div><label class="lbl">Ret. calor (°C)</label><input id="cl_ret_c" type="number" value="40" oninput="calcClimatizacion()" class="inp mono"></div><div><label class="lbl">Vel. máx. (m/s)</label><input id="cl_vmax" type="number" step="0.1" value="1.5" oninput="calcClimatizacion()" class="inp mono"></div><div><label class="lbl">Simult. (%)</label><input id="cl_sim" type="number" value="100" oninput="calcClimatizacion()" class="inp mono"></div></div></div>
+                    <div class="card"><div class="card-label"><span>Zonas a climatizar</span><button type="button" class="btn-mini-add" onclick="addClimaZone()">+ Añadir zona</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Zona</th><th>Tipo local</th><th>Área (m²)</th><th>R. Frío</th><th>R. Calor</th><th></th></tr></thead><tbody id="cl_tbody"><tr><td><input type="text" value="Zona 1" oninput="calcClimatizacion()" class="cl-name"></td><td><select onchange="applyClimaPreset(this)" class="cl-preset"><option value="100,65" selected>Oficinas</option><option value="120,80">Colegios</option><option value="150,90">Restaurante</option><option value="130,75">Reuniones</option><option value="80,60">Residencial</option><option value="140,85">Comercios</option><option value="custom">Personalizado</option></select></td><td><input type="number" value="120" oninput="calcClimatizacion()" class="mono cl-area"></td><td><input type="number" value="100" oninput="markClimaCustom(this);calcClimatizacion();" class="mono cl-rf"></td><td><input type="number" value="65" oninput="markClimaCustom(this);calcClimatizacion();" class="mono cl-rc"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'cl_tbody',calcClimatizacion)">X</button></td></tr></tbody></table></div></div>
+                    <button type="button" class="btn-run" onclick="calcClimatizacion()">Calcular máquina y colectores</button>
+                    <div class="grid-3" style="margin-bottom:10px;"><div class="metric"><div class="metric-lbl">Potencia frío</div><div id="cl_r_pf" class="metric-val mono" style="color:#38bdf8;">--</div></div><div class="metric"><div class="metric-lbl">Potencia calor</div><div id="cl_r_pc" class="metric-val mono" style="color:#fb923c;">--</div></div><div class="metric"><div class="metric-lbl">Inercia (15 L/kW)</div><div id="cl_r_iner" class="metric-val mono" style="color:var(--ok);">--</div></div></div>
+                    <div id="cl_box_4t" class="grid-4"><div class="metric"><div class="metric-lbl">Caudal frío</div><div id="cl_r_qf" class="metric-val mono">--</div></div><div class="metric"><div class="metric-lbl">Ø Colector frío</div><div id="cl_r_df" class="metric-val mono">--</div></div><div class="metric"><div class="metric-lbl">Caudal calor</div><div id="cl_r_qc" class="metric-val mono">--</div></div><div class="metric"><div class="metric-lbl">Ø Colector calor</div><div id="cl_r_dc" class="metric-val mono">--</div></div></div>
+                    <div id="cl_box_2t" class="grid-2 hidden"><div class="metric"><div class="metric-lbl">Caudal máx.</div><div id="cl_r_qmax" class="metric-val mono">--</div></div><div class="metric"><div class="metric-lbl">Ø Colector único</div><div id="cl_r_dunico" class="metric-val mono">--</div></div></div>
+                </div>
+
+                <!-- 3. BOMBAS -->
+                <div id="view-bombas" class="calc-view hidden">
+                    <div class="tool-intro"><strong>Para qué sirve:</strong> Evalúa el circuito hidráulico más desfavorable (ida/vuelta, accesorios, equipos y altura geométrica si es abierto) y el caudal simultáneo en frío y calor.</div>
+                    <div class="panel-header"><div><h1 class="panel-title">Bombas Hidráulicas</h1><p class="panel-desc">Tramos ida/vuelta ×2, factor accesorios, pérdidas de equipo, circuito abierto/cerrado y caudales</p></div><span class="norm-chip mono">Hidráulica · m.c.a</span></div>
+                    <div class="grid-2">
+                        <div class="card"><div class="card-label"><span>1. Tramos</span><button type="button" class="btn-mini-add" onclick="addBombaTramo()">+ Tramo</button></div><label class="lbl" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px;"><input id="b_ida_vuelta" type="checkbox" checked onchange="calcBombas()"> Multiplicar ×2 (Ida y vuelta)</label><div class="tbl-wrap" style="max-height:170px;"><table class="tbl"><thead><tr><th>Longitud (m)</th><th></th></tr></thead><tbody id="b_tbody_tramos"><tr><td><input type="number" step="0.01" value="0.485" oninput="calcBombas()" class="mono b-tramo"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'b_tbody_tramos',calcBombas)">X</button></td></tr><tr><td><input type="number" step="0.01" value="1.59" oninput="calcBombas()" class="mono b-tramo"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'b_tbody_tramos',calcBombas)">X</button></td></tr><tr><td><input type="number" step="0.01" value="83.26" oninput="calcBombas()" class="mono b-tramo"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'b_tbody_tramos',calcBombas)">X</button></td></tr><tr><td><input type="number" step="0.01" value="10" oninput="calcBombas()" class="mono b-tramo"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'b_tbody_tramos',calcBombas)">X</button></td></tr></tbody></table></div></div>
+                        <div class="card"><div class="card-label">2. Parámetros y altura</div><div class="grid-2"><div><label class="lbl">Pérdida tub. (m.c.a/m)</label><input id="b_pdc_lin" type="number" step="0.001" value="0.02" oninput="calcBombas()" class="inp mono"></div><div><label class="lbl">Factor accesorios</label><input id="b_f_acc" type="number" step="0.01" value="1.35" oninput="calcBombas()" class="inp mono"></div><div><label class="lbl">P. eq. frío (m.c.a)</label><input id="b_p_eq_f" type="number" step="0.1" value="2.9" oninput="calcBombas()" class="inp mono"></div><div><label class="lbl">P. eq. calor (m.c.a)</label><input id="b_p_eq_c" type="number" step="0.1" value="6.53" oninput="calcBombas()" class="inp mono"></div><div><label class="lbl">Extra (m.c.a)</label><input id="b_p_extra" type="number" step="0.1" value="0" oninput="calcBombas()" class="inp mono"></div><div><label class="lbl">Altura geom. (m)</label><input id="b_h_geom" type="number" step="0.5" value="15" oninput="calcBombas()" class="inp mono"></div></div><div style="margin-top:8px;"><select id="b_circuito" onchange="calcBombas()" class="sel mono"><option value="cerrado" selected>Cerrado (Altura no afecta)</option><option value="abierto">Abierto (Altura sí afecta)</option></select></div></div>
+                    </div>
+                    <div class="card"><div class="card-label"><span>3. Caudales por equipo</span><button type="button" class="btn-mini-add" onclick="addBombaEquipo()">+ Equipo</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Equipo</th><th>Q. Frío</th><th>Q. Calor</th><th>Uds</th><th>Sim(%)</th><th></th></tr></thead><tbody id="b_tbody_eq"><tr><td><input type="text" value="Fancoil" oninput="calcBombas()"></td><td><input type="number" step="0.01" value="1.29" oninput="calcBombas()" class="mono b-qf"></td><td><input type="number" step="0.01" value="0.858" oninput="calcBombas()" class="mono b-qc"></td><td><input type="number" value="56" oninput="calcBombas()" class="mono b-cant"></td><td><input type="number" value="80" oninput="calcBombas()" class="mono b-sim"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'b_tbody_eq',calcBombas)">X</button></td></tr><tr><td><input type="text" value="CL2" oninput="calcBombas()"></td><td><input type="number" step="0.01" value="2.11" oninput="calcBombas()" class="mono b-qf"></td><td><input type="number" step="0.01" value="0.989" oninput="calcBombas()" class="mono b-qc"></td><td><input type="number" value="1" oninput="calcBombas()" class="mono b-cant"></td><td><input type="number" value="100" oninput="calcBombas()" class="mono b-sim"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'b_tbody_eq',calcBombas)">X</button></td></tr></tbody></table></div></div>
+                    <button type="button" class="btn-run" onclick="calcBombas()">Efectuar cálculo de bomba</button>
+                    <div class="gauge-box"><div class="gauge-top"><span style="color:var(--ink-muted);">Estado hidráulico del circuito</span><strong id="b_gauge_txt" class="mono">--</strong></div><div class="gauge-track"><div id="b_gauge_bar" class="gauge-fill"></div></div></div>
+                    <div class="grid-2"><div class="metric"><div class="metric-lbl" style="color:#38bdf8;">Régimen frío</div><div id="b_r_tot_f" class="metric-val mono" style="color:#38bdf8;">--</div><div id="b_r_meta_f" class="metric-sub mono">--</div></div><div class="metric"><div class="metric-lbl" style="color:#fb923c;">Régimen calor</div><div id="b_r_tot_c" class="metric-val mono" style="color:#fb923c;">--</div><div id="b_r_meta_c" class="metric-sub mono">--</div></div></div>
+                </div>
+
+                <!-- 4. VENTILACIÓN -->
+                <div id="view-ventilacion" class="calc-view hidden">
+                    <div class="tool-intro"><strong>Para qué sirve:</strong> Dimensiona la UTA y la red por dependencias a partir de ocupación y ratios L/s, devolviendo impulsión, retorno, conducto general y bocas.</div>
+                    <div class="panel-header"><div><h1 class="panel-title">Caudales de Ventilación y UTA</h1><p class="panel-desc">Renovaciones por zona, margen de UTA, conducto general y selección de terminales</p></div><span class="norm-chip mono">RITE · CTE HS3</span></div>
+                    <div class="card"><div class="card-label">Parámetros globales</div><div class="grid-6"><div><label class="lbl">Vel. imp.</label><input id="v_v_imp" type="number" step="0.1" value="2.5" oninput="calcVentilacion()" class="inp mono"></div><div><label class="lbl">Vel. ret.</label><input id="v_v_ret" type="number" step="0.1" value="2.0" oninput="calcVentilacion()" class="inp mono"></div><div><label class="lbl">Lím. imp.</label><input id="v_max_imp" type="number" value="400" oninput="calcVentilacion()" class="inp mono"></div><div><label class="lbl">Lím. ret.</label><input id="v_max_ret" type="number" value="800" oninput="calcVentilacion()" class="inp mono"></div><div><label class="lbl">Ret. (%)</label><input id="v_ratio_ret" type="number" value="90" oninput="calcVentilacion()" class="inp mono"></div><div><label class="lbl">Margen (%)</label><input id="v_margen" type="number" value="5" oninput="calcVentilacion()" class="inp mono"></div></div></div>
+                    <div class="card"><div class="card-label"><span>Zonas de ventilación</span><button type="button" class="btn-mini-add" onclick="addVentZone()">+ Añadir zona</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Zona</th><th>Tipo local</th><th>Área</th><th>Pax</th><th>L/s</th><th>Imp.</th><th></th></tr></thead><tbody id="v_tbody"><tr><td><input type="text" value="Oficina" oninput="calcVentilacion()" class="v-name"></td><td><select onchange="applyVentPreset(this)" class="v-preset"><option value="10,12.5" selected>Oficinas</option><option value="1.5,8">Restaurante</option><option value="3,8">Comercial</option><option value="custom">Custom</option></select></td><td><input type="number" value="150" oninput="recalcVentOcup(this);calcVentilacion();" class="mono v-area"></td><td><input type="number" value="15" oninput="markVentCustom(this);calcVentilacion();" class="mono v-ocup"></td><td><input type="number" step="0.5" value="12.5" oninput="markVentCustom(this);calcVentilacion();" class="mono v-lsp"></td><td><select onchange="calcVentilacion()" class="v-tipo-imp"><option value="circ" selected>Circ.</option><option value="cuad">Cuad.</option><option value="rej">Rej.</option></select></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'v_tbody',calcVentilacion)">X</button></td></tr></tbody></table></div></div>
+                    <button type="button" class="btn-run" onclick="calcVentilacion()">Calcular UTA y red</button>
+                    <div class="grid-3" style="margin-bottom:10px;"><div class="metric"><div class="metric-lbl">Q. Impulsión</div><div id="v_r_qimp" class="metric-val mono" style="color:var(--ok);">--</div></div><div class="metric"><div class="metric-lbl">Q. Retorno</div><div id="v_r_qret" class="metric-val mono" style="color:#38bdf8;">--</div></div><div class="metric"><div class="metric-lbl">Conducto (5 m/s)</div><div id="v_r_cond" class="metric-val mono">--</div></div></div>
+                    <div id="v_r_zones" class="grid-2"></div>
+                </div>
+
+                <!-- 5. AEROTERMIA -->
+                <div id="view-aerotermia" class="calc-view hidden">
+                    <div class="tool-intro"><strong>Para qué sirve:</strong> Pre-dimensiona una sala de máquinas de aerotermia: potencia térmica, caudal primario, inercia, separador 3D, acumulación de ACS y vasos de expansión.</div>
+                    <div class="panel-header"><div><h1 class="panel-title">Aerotermia y ACS</h1><p class="panel-desc">Sala de máquinas: generador, depósito de inercia, separador 3D, vasos de expansión y ACS</p></div><span class="norm-chip mono">CTE DB-HE4</span></div>
+                    <div class="grid-2">
+                        <div class="card"><div class="card-label">1. Climatización</div><div class="grid-2"><div><label class="lbl">Superficie (m²)</label><input id="a_area" type="number" value="150" oninput="calcAerotermia()" class="inp mono"></div><div><label class="lbl">Aislamiento</label><select id="a_dem" onchange="calcAerotermia()" class="sel mono"><option value="35">Alto (35)</option><option value="55" selected>Medio (55)</option><option value="85">Bajo (85)</option></select></div><div><label class="lbl">Emisor (ΔT)</label><select id="a_dt" onchange="syncAeroVol();calcAerotermia();" class="sel mono"><option value="5" data-vol="1.5" selected>Suelo rad. (5)</option><option value="7" data-vol="1.0">Fancoils (7)</option><option value="10" data-vol="2.5">Radiadores (10)</option></select></div><div><label class="lbl">P. mín. (kW)</label><input id="a_pmin" type="number" placeholder="Auto" oninput="calcAerotermia()" class="inp mono"></div></div></div>
+                        <div class="card"><div class="card-label">2. ACS e hidráulica</div><div class="grid-2"><div><label class="lbl">Nº viviendas</label><input id="a_nviv" type="number" value="1" oninput="calcAerotermia()" class="inp mono"></div><div><label class="lbl">Personas/viv.</label><input id="a_npax" type="number" value="4" oninput="calcAerotermia()" class="inp mono"></div><div><label class="lbl">L/persona</label><input id="a_lpax" type="number" value="28" oninput="calcAerotermia()" class="inp mono"></div><div><label class="lbl">Vol. red (L/m²)</label><input id="a_vol_red" type="number" step="0.1" value="1.5" oninput="calcAerotermia()" class="inp mono"></div></div></div>
+                    </div>
+                    <button type="button" class="btn-run" onclick="calcAerotermia()">Dimensionar sala de máquinas</button>
+                    <div class="grid-3"><div class="metric"><div class="metric-lbl">Generador</div><div id="a_r_pot" class="metric-val mono" style="color:#fb923c;">--</div><div id="a_r_meta1" class="metric-sub mono">--</div></div><div class="metric"><div class="metric-lbl">Inercia y clima</div><div id="a_r_iner" class="metric-val mono" style="color:#38bdf8;">--</div><div id="a_r_meta2" class="metric-sub mono">--</div></div><div class="metric"><div class="metric-lbl">ACS</div><div id="a_r_acs" class="metric-val mono" style="color:#fda4af;">--</div><div id="a_r_meta3" class="metric-sub mono">--</div></div></div>
+                </div>
+
+                <!-- 6. ELECTRICIDAD -->
+                <div id="view-electricidad" class="calc-view hidden">
+                    <div class="tool-intro"><strong>Para qué sirve:</strong> Calcula intensidades, magnetotérmicos, diferenciales, designación de mangueras (3G/3x/2x+TT en 230 V), acometida y horas/coste de montaje.</div>
+                    <div class="panel-header"><div><h1 class="panel-title">Cableado y Protecciones</h1><p class="panel-desc">Magnetotérmicos, diferenciales, notación 3G/3x/2x+TT en 230V, acometida y montaje</p></div><span class="norm-chip mono">REBT · ITC-BT</span></div>
+                    <div class="card"><div class="card-label">Parámetros globales</div><div class="grid-4"><div><label class="lbl">Cos Phi</label><input id="e_cosphi" type="number" step="0.01" value="0.84" oninput="calcElectricidad()" class="inp mono"></div><div><label class="lbl">Factor I_max</label><input id="e_fimax" type="number" step="0.01" value="1.27" oninput="calcElectricidad()" class="inp mono"></div><div><label class="lbl">Margen mag.</label><input id="e_mmag" type="number" step="0.1" value="1.0" oninput="calcElectricidad()" class="inp mono"></div><div><label class="lbl">Precio (€/h)</label><input id="e_precioh" type="number" step="0.5" value="26.5" oninput="calcElectricidad()" class="inp mono"></div></div></div>
+                    <div class="card"><div class="card-label"><span>Receptores y líneas</span><button type="button" class="btn-mini-add" onclick="addElecRow()">+ Equipo</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Equipo</th><th>P. Tér. (kW)</th><th>COP</th><th>Tensión</th><th>Long. (m)</th><th></th></tr></thead><tbody id="e_tbody"><tr><td><input type="text" value="Enfriadora" oninput="calcElectricidad()" class="e-name"></td><td><input type="number" step="0.01" value="259.67" oninput="calcElectricidad()" class="mono e-pot"></td><td><input type="number" step="0.01" value="3.88" oninput="calcElectricidad()" class="mono e-cop"></td><td><select onchange="calcElectricidad()" class="mono e-volt"><option value="400" selected>400V</option><option value="230">230V</option></select></td><td><input type="number" value="10" oninput="calcElectricidad()" class="mono e-long"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'e_tbody',calcElectricidad)">X</button></td></tr></tbody></table></div></div>
+                    <button type="button" class="btn-run" onclick="calcElectricidad()">Dimensionar líneas y protecciones</button>
+                    <div class="grid-2" style="margin-bottom:10px;"><div class="metric"><div class="metric-lbl">Resumen cuadro</div><div id="e_r_aco" class="metric-val mono" style="color:#fbbf24;">--</div><div id="e_r_meta_cuadro" class="metric-sub mono">--</div></div><div class="metric"><div class="metric-lbl">Costes montaje</div><div id="e_r_coste" class="metric-val mono" style="color:var(--ok);">--</div><div id="e_r_meta_obra" class="metric-sub mono">--</div></div></div>
+                    <div id="e_r_lines" class="grid-2"></div>
+                </div>
+            </section>
+
+            <aside id="paneReport" class="panel panel-sticky">
+                <div class="panel-header"><div><h2 class="panel-title">Anexo Técnico (.docx)</h2><p class="panel-desc">Sincronizado con los valores actuales del cálculo</p></div><span class="norm-chip mono">REV. 01</span></div>
+                <div class="doc-switch" role="group" aria-label="Tipo de documento">
+                    <button id="docBtnExec" type="button" class="doc-switch-btn active" onclick="setDocMode('exec')">Informe Ejecutivo (2–3 págs.)</button>
+                    <button id="docBtnMemo" type="button" class="doc-switch-btn" onclick="setDocMode('memo')">Memoria de Cálculo (6–8 págs.)</button>
+                </div>
+                <div id="folioA4" class="folio-a4 clamped">
+                    <div class="folio-inner">
+                        <div class="cajetin">
+                            <div class="cajetin-cell"><div class="cajetin-k">Documento</div><div id="f_doc_name" class="cajetin-v">Informe Ejecutivo</div></div>
+                            <div class="cajetin-cell"><div class="cajetin-k">Referencia</div><div id="f_doc_ref" class="cajetin-v mono">COND-01</div></div>
+                            <div class="cajetin-cell"><div class="cajetin-k">Extensión</div><div id="f_doc_pages" class="cajetin-v mono">2–3 págs.</div></div>
+                        </div>
+                        <div id="f_doc_body"></div>
+                    </div>
+                    <div class="folio-fade"><button id="btnExpandFolio" type="button" class="btn-folio-expand" onclick="toggleFolio()">Expandir anexo completo</button></div>
+                </div>
+                <div class="cta-pair">
+                    <a id="ctaSingle" href="https://htoolspro.gumroad.com/l/ptryo" target="_blank" rel="noopener noreferrer" class="cta-btn cta-single">Excel + 2 Word · 4,90 €</a>
+                    <a href="https://htoolspro.gumroad.com/l/fzevhu" target="_blank" rel="noopener noreferrer" class="cta-btn cta-pack">MEGA-PACK · 12,90 €</a>
+                </div>
+            </aside>
+
+            <section id="panePack" class="panel hidden">
+                <div class="panel-header"><div><h2 class="panel-title">Hojas Excel + Word</h2><p class="panel-desc">6 carpetas con .xlsm y 2 .docx por herramienta</p></div><span class="norm-chip mono">12,90 €</span></div>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+                    <a class="store-item" href="https://htoolspro.gumroad.com/l/ptryo" target="_blank" rel="noopener noreferrer"><span>Red de Conductos</span><span class="mono">4,90 €</span></a>
+                    <a class="store-item" href="https://htoolspro.gumroad.com/l/sbjmyk" target="_blank" rel="noopener noreferrer"><span>Climatización (2/4T)</span><span class="mono">4,90 €</span></a>
+                    <a class="store-item" href="https://htoolspro.gumroad.com/l/clfqqu" target="_blank" rel="noopener noreferrer"><span>Bombas Hidráulicas</span><span class="mono">4,90 €</span></a>
+                    <a class="store-item" href="https://htoolspro.gumroad.com/l/rsqybg" target="_blank" rel="noopener noreferrer"><span>Ventilación y UTA</span><span class="mono">4,90 €</span></a>
+                    <a class="store-item" href="https://htoolspro.gumroad.com/l/jpwtht" target="_blank" rel="noopener noreferrer"><span>Red de Tuberías</span><span class="mono">4,90 €</span></a>
+                    <a class="store-item" href="https://htoolspro.gumroad.com/l/hthavw" target="_blank" rel="noopener noreferrer"><span>Cableado y Protecciones</span><span class="mono">4,90 €</span></a>
+                </div>
+                <div class="install-box">
+                    <div class="card-label" style="margin-bottom:4px;">Instalar como app en el móvil</div>
+                    <div class="install-grid">
+                        <div class="install-card"><div class="install-card-title">Android (Chrome)</div><ol class="install-steps"><li>Abre <strong>net-spaces.github.io/POCKET-HVAC/</strong> en Chrome.</li><li>Pulsa el menú <strong>⋮</strong> (arriba derecha).</li><li>Elige <strong>Añadir a pantalla de inicio</strong> o <strong>Instalar aplicación</strong>.</li></ol></div>
+                        <div class="install-card"><div class="install-card-title">iPhone / iPad (Safari)</div><ol class="install-steps"><li>Abre <strong>net-spaces.github.io/POCKET-HVAC/</strong> en Safari.</li><li>Pulsa <strong>Compartir</strong> (cuadro con flecha).</li><li>Selecciona <strong>Añadir a pantalla de inicio</strong>.</li></ol></div>
+                    </div>
+                </div>
+                <div style="height:10px;"></div>
+                <a href="https://htoolspro.gumroad.com/l/fzevhu" target="_blank" rel="noopener noreferrer" class="cta-btn cta-pack" style="display:block;width:100%;">MEGA-PACK (6 carpetas) · 12,90 € <span style="text-decoration:line-through;opacity:0.7;">29,40 €</span></a>
+            </section>
+        </div>
+
+        <section class="store-box">
+            <div class="store-top">
+                <div>
+                    <div style="font-size:14px;font-weight:800;">Descarga de Hojas Excel (.xlsm) + Plantillas Word (.docx)</div>
+                    <div style="font-size:12px;color:var(--ink-muted);">Soporte: htoolspro@gmail.com · Cada entrega incluye Excel auditado (.xlsm), Informe Ejecutivo (.docx) y Memoria de Cálculo (.docx)</div>
+                </div>
+                <div class="cycle-badge mono">Ciclo 7d: <strong id="timer7d">07d 00h 00m 00s</strong></div>
+            </div>
+            <div class="store-grid">
+                <a class="store-item" href="https://htoolspro.gumroad.com/l/ptryo" target="_blank" rel="noopener noreferrer"><span>Cálculo Red Conductos</span><span class="mono">4,90 €</span></a>
+                <a class="store-item" href="https://htoolspro.gumroad.com/l/sbjmyk" target="_blank" rel="noopener noreferrer"><span>Climatización (2/4T)</span><span class="mono">4,90 €</span></a>
+                <a class="store-item" href="https://htoolspro.gumroad.com/l/clfqqu" target="_blank" rel="noopener noreferrer"><span>Bombas Hidráulicas</span><span class="mono">4,90 €</span></a>
+                <a class="store-item" href="https://htoolspro.gumroad.com/l/rsqybg" target="_blank" rel="noopener noreferrer"><span>Ventilación y UTA</span><span class="mono">4,90 €</span></a>
+                <a class="store-item" href="https://htoolspro.gumroad.com/l/jpwtht" target="_blank" rel="noopener noreferrer"><span>Cálculo Red Tuberías</span><span class="mono">4,90 €</span></a>
+                <a class="store-item" href="https://htoolspro.gumroad.com/l/hthavw" target="_blank" rel="noopener noreferrer"><span>Cableado y Protecciones</span><span class="mono">4,90 €</span></a>
+            </div>
+            <div class="install-box" style="margin-top:12px;background:var(--bg-panel);">
+                <div class="card-label" style="margin-bottom:4px;">Instalar como app en el móvil</div>
+                <div class="install-grid">
+                    <div class="install-card"><div class="install-card-title">Android (Chrome)</div><ol class="install-steps"><li>Abre <strong>net-spaces.github.io/POCKET-HVAC/</strong> en Chrome.</li><li>Pulsa el menú <strong>⋮</strong> (arriba derecha).</li><li>Elige <strong>Añadir a pantalla de inicio</strong> o <strong>Instalar aplicación</strong>.</li></ol></div>
+                    <div class="install-card"><div class="install-card-title">iPhone / iPad (Safari)</div><ol class="install-steps"><li>Abre <strong>net-spaces.github.io/POCKET-HVAC/</strong> en Safari.</li><li>Pulsa <strong>Compartir</strong> (cuadro con flecha).</li><li>Selecciona <strong>Añadir a pantalla de inicio</strong>.</li></ol></div>
+                </div>
+            </div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line-hair);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <span style="font-size:12.5px;color:var(--ink-muted);"><strong>MEGA-PACK:</strong> 6 calculadoras (.xlsm) + 12 plantillas Word (.docx) listas para proyecto.</span>
+                <a href="https://htoolspro.gumroad.com/l/fzevhu" target="_blank" rel="noopener noreferrer" class="cta-btn cta-pack" style="flex:0 0 auto;">MEGA-PACK (Todos) · 12,90 € <span style="text-decoration:line-through;opacity:0.7;">29,40 €</span></a>
+            </div>
+        </section>
+    </main>
+
+    <nav class="app-dock" aria-label="Navegación App">
+        <button id="dockCalc" type="button" class="app-dock-btn active" onclick="setAppTab('calc')">Calcular</button>
+        <button id="dockReport" type="button" class="app-dock-btn" onclick="setAppTab('report')">Informe</button>
+        <button id="dockPack" type="button" class="app-dock-btn" onclick="setAppTab('pack')">Pack</button>
+    </nav>
+
+    <script>
+        const DIAM_COND = [100,125,150,160,200,250,315,355,400,450,500,630,710,800,900,1000,1250];
+        const DIAM_VENT = [100,125,150,160,200,250,315,355,400,450,500,630];
+        const MAGNETOS = [10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630];
+        const DIFERENCIALES = [25,40,63,80,100,125,160,200,250,315,400,500,630];
+        const CABLEADO = [
+            {sec:1.5,imax:23,hm:0.019},{sec:2.5,imax:31,hm:0.021},{sec:4,imax:40,hm:0.026},
+            {sec:6,imax:52,hm:0.031},{sec:10,imax:71,hm:0.039},{sec:16,imax:96,hm:0.048},
+            {sec:25,imax:127,hm:0.06},{sec:35,imax:157,hm:0.075},{sec:50,imax:190,hm:0.09},
+            {sec:70,imax:242,hm:0.11},{sec:95,imax:293,hm:0.13},{sec:120,imax:344,hm:0.15},
+            {sec:150,imax:395,hm:0.17},{sec:185,imax:451,hm:0.20},{sec:240,imax:530,hm:0.25},
+            {sec:300,imax:615,hm:0.30},{sec:400,imax:730,hm:0.38},{sec:500,imax:840,hm:0.45}
+        ];
+
+        const TOOL_CFG = {
+            conductos: { title: 'Conductos y Terminales', ref: 'COND-01', norm: 'RITE · UNE-EN 1505/12237', url: 'https://htoolspro.gumroad.com/l/ptryo' },
+            climatizacion: { title: 'Redes de Climatización', ref: 'CLIM-02', norm: 'RITE · Hidrónico 2/4T', url: 'https://htoolspro.gumroad.com/l/sbjmyk' },
+            bombas: { title: 'Bombas Hidráulicas', ref: 'BOMB-03', norm: 'RITE · Bombeo m.c.a', url: 'https://htoolspro.gumroad.com/l/clfqqu' },
+            ventilacion: { title: 'Caudales de Ventilación', ref: 'VENT-04', norm: 'RITE · CTE DB-HS3', url: 'https://htoolspro.gumroad.com/l/rsqybg' },
+            aerotermia: { title: 'Aerotermia y ACS', ref: 'AERO-05', norm: 'RITE · CTE DB-HE4', url: 'https://htoolspro.gumroad.com/l/fzevhu' },
+            electricidad: { title: 'Cableado y Protecciones', ref: 'ELEC-06', norm: 'REBT · ITC-BT', url: 'https://htoolspro.gumroad.com/l/hthavw' }
+        };
+
+        let curTool = 'conductos', curDoc = 'exec', curAppTab = 'calc';
+        let folioData = { rows: [], summary: '', normText: '', method: '', conclusion: '' };
+
+        function hideSplash() {
+            const el = document.getElementById('appSplash');
+            if (el) el.classList.add('is-hidden');
+        }
+
+        function setMode(mode) {
+            const isApp = mode === 'app';
+            document.body.classList.toggle('mode-app', isApp);
+            document.getElementById('btnViewWeb').classList.toggle('active', !isApp);
+            document.getElementById('btnViewApp').classList.toggle('active', isApp);
+            if (isApp) {
+                setAppTab(curAppTab);
+            } else {
+                document.getElementById('paneCalc').classList.remove('hidden');
+                document.getElementById('paneReport').classList.remove('hidden');
+                document.getElementById('panePack').classList.add('hidden');
+            }
+        }
+
+        function setAppTab(tab) {
+            curAppTab = tab;
+            document.getElementById('dockCalc').classList.toggle('active', tab === 'calc');
+            document.getElementById('dockReport').classList.toggle('active', tab === 'report');
+            document.getElementById('dockPack').classList.toggle('active', tab === 'pack');
+            document.getElementById('paneCalc').classList.toggle('hidden', tab !== 'calc');
+            document.getElementById('paneReport').classList.toggle('hidden', tab !== 'report');
+            document.getElementById('panePack').classList.toggle('hidden', tab !== 'pack');
+        }
+
+        function selectTool(key) {
+            curTool = key;
+            document.body.setAttribute('data-tool', key);
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.id === 'rail-' + key));
+            document.querySelectorAll('.calc-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById('view-' + key).classList.remove('hidden');
+            document.getElementById('ctaSingle').href = TOOL_CFG[key].url;
+            runCurCalc();
+        }
+
+        function setDocMode(type) {
+            curDoc = type;
+            document.getElementById('docBtnExec').classList.toggle('active', type === 'exec');
+            document.getElementById('docBtnMemo').classList.toggle('active', type === 'memo');
+            renderFolio();
+        }
+
+        function toggleFolio() {
+            const f = document.getElementById('folioA4');
+            const b = document.getElementById('btnExpandFolio');
+            f.classList.toggle('clamped');
+            b.textContent = f.classList.contains('clamped') ? 'Expandir anexo completo' : 'Compactar folio';
+        }
+
+        function renderFolio() {
+            const cfg = TOOL_CFG[curTool];
+            const isExec = curDoc === 'exec';
+            document.getElementById('f_doc_name').textContent = isExec ? 'Informe Ejecutivo' : 'Memoria de Cálculo';
+            document.getElementById('f_doc_ref').textContent = cfg.ref;
+            document.getElementById('f_doc_pages').textContent = isExec ? '2–3 págs.' : '6–8 págs.';
+            const rows = (folioData.rows || []).map(r => `<tr><td>${r[0]}</td><td class="mono" style="font-weight:700;text-align:right;">${r[1]}</td></tr>`).join('');
+            document.getElementById('f_doc_body').innerHTML = isExec
+                ? `<div class="folio-sec">1. Resumen ejecutivo</div><p class="folio-p">${folioData.summary}</p><table class="folio-tbl"><thead><tr><th>Parámetro</th><th style="text-align:right;">Valor</th></tr></thead><tbody>${rows}</tbody></table><div class="folio-sec">2. Conclusión</div><p class="folio-p">${folioData.conclusion}</p>`
+                : `<div class="folio-sec">1. Objeto y normativa (${cfg.norm})</div><p class="folio-p">${folioData.normText}</p><div class="folio-sec">2. Metodología y cálculo</div><p class="folio-p">${folioData.method}</p><table class="folio-tbl"><thead><tr><th>Concepto</th><th style="text-align:right;">Resultado</th></tr></thead><tbody>${rows}</tbody></table><div class="folio-sec">3. Conclusión técnica</div><p class="folio-p">${folioData.conclusion}</p>`;
+        }
+
+        function delRow(btn, id, cb) { const tb = document.getElementById(id); if (tb && tb.children.length > 1) { btn.closest('tr').remove(); if (cb) cb(); } }
+        function runCurCalc() { const fns = { conductos: calcConductos, climatizacion: calcClimatizacion, bombas: calcBombas, ventilacion: calcVentilacion, aerotermia: calcAerotermia, electricidad: calcElectricidad }; if (fns[curTool]) fns[curTool](); }
+        function toggleConductoAlt() { document.getElementById('c_alt_wrap').style.display = document.getElementById('c_tipo').value === 'R' ? 'block' : 'none'; }
+
+        function calcConductos() {
+            const q = Math.max(0, parseFloat(document.getElementById('c_q_m3h').value) || 0), dpLim = Math.max(0.05, parseFloat(document.getElementById('c_dp_max').value) || 1.5), vLim = Math.max(0.1, parseFloat(document.getElementById('c_v_max').value) || 6.0), tipo = document.getElementById('c_tipo').value, hMm = Math.max(50, parseFloat(document.getElementById('c_h_mm').value) || 250);
+            const qLs = q / 3.6, qM3s = q / 3600, deqT = qLs > 0 ? (32.259 * Math.pow(qLs, 0.3792)) / Math.pow(dpLim, 0.2038) : 0, deqV = qM3s > 0 ? Math.sqrt((4 * (qM3s / vLim)) / Math.PI) * 1000 : 0, deqD = Math.max(deqT, deqV), flagV = deqV > deqT && q > 0;
+            let dim = '--', deqR = 0, areaR = 0;
+            if (q > 0) { if (tipo === 'R') { const b = Math.max(50, Math.ceil(((Math.PI * deqD * deqD) / (4 * hMm) - 1) / 50) * 50); deqR = 1.3 * Math.pow(b * hMm, 0.625) / Math.pow(b + hMm, 0.25); areaR = (b * hMm) / 1e6; dim = `${b} x ${hMm} mm`; } else { const d = DIAM_COND.find(x => x >= deqD) || deqD; deqR = d; areaR = Math.PI * Math.pow(d / 1000, 2) / 4; dim = `Ø ${Math.round(d)} mm`; } }
+            const vR = areaR > 0 ? qM3s / areaR : 0, re = Math.max(100, 70 * deqR * vR);
+            let f = deqR > 0 ? 0.11 * Math.pow((0.15 / deqR) + (68 / re), 0.25) : 0; if (f > 0 && f < 0.018) f = 0.85 * f + 0.0028;
+            const dpR = deqR > 0 ? (10 * f * vR * vR) / ((deqR / 1000) * 16) : 0;
+            const tImp = document.getElementById('c_tipo_imp').value, maxI = Math.max(1, parseFloat(document.getElementById('c_q_max_imp').value) || 400), maxR = Math.max(1, parseFloat(document.getElementById('c_q_max_ret').value) || 800), vCI = Math.max(0.1, parseFloat(document.getElementById('c_v_cuello_imp').value) || 2.5), vCR = Math.max(0.1, parseFloat(document.getElementById('c_v_cuello_ret').value) || 2.0);
+            const nI = q > 0 ? Math.ceil(q / maxI) : 0, qI = nI > 0 ? q / nI : 0; let aI = (qI / 3600) / vCI, txtI = '--';
+            if (qI > 0) { if (tImp === 'dif_circ') { const d = DIAM_COND.find(x => x >= Math.sqrt(4 * aI / Math.PI) * 1000) || 200; txtI = `Ø ${d} mm`; aI = Math.PI * Math.pow(d / 1000, 2) / 4; } else if (tImp === 'dif_cuad') { const l = Math.max(50, Math.ceil(Math.sqrt(aI) * 1000 / 50) * 50); txtI = `${l}x${l} mm`; aI = (l * l) / 1e6; } else { const h = Math.max(50, Math.ceil(Math.sqrt(aI * 1e6 / 2) / 50) * 50); txtI = `${h*2}x${h} mm`; aI = (h * 2 * h) / 1e6; } }
+            const vIR = aI > 0 ? (qI / 3600) / aI : 0, nR = q > 0 ? Math.ceil(q / maxR) : 0, qR = nR > 0 ? q / nR : 0, hR = qR > 0 ? Math.max(50, Math.ceil(Math.sqrt(((qR / 3600) / vCR) * 1e6 / 2) / 50) * 50) : 0, txtR = qR > 0 ? `${hR*2}x${hR} mm` : '--', vRR = hR > 0 ? (qR / 3600) / ((hR * 2 * hR) / 1e6) : 0;
+            const pct = Math.min(100, Math.max(5, (vR / vLim) * 100)), gBar = document.getElementById('c_gauge_bar');
+            gBar.style.width = `${pct}%`; gBar.style.background = pct > 95 ? 'var(--alert)' : (pct > 78 ? 'var(--warn)' : 'var(--ok)');
+            document.getElementById('c_gauge_txt').textContent = `${vR.toFixed(2)} / ${vLim.toFixed(1)} m/s (${Math.round(pct)}%)`;
+            document.getElementById('c_warn').classList.toggle('hidden', !flagV);
+            document.getElementById('c_r_dim').textContent = dim; document.getElementById('c_r_deq').textContent = `${deqR.toFixed(1)} mm`; document.getElementById('c_r_vel').textContent = `${vR.toFixed(2)} m/s`; document.getElementById('c_r_dp').textContent = `${dpR.toFixed(2)} Pa/m`;
+            document.getElementById('c_r_num_imp').textContent = `${nI} Uds.`; document.getElementById('c_r_txt_imp').textContent = `${Math.round(qI)} m³/h c/u`; document.getElementById('c_r_cuello_imp').textContent = txtI; document.getElementById('c_r_v_imp').textContent = `Vel: ${vIR.toFixed(1)} m/s`;
+            document.getElementById('c_r_num_ret').textContent = `${nR} Uds.`; document.getElementById('c_r_txt_ret').textContent = `${Math.round(qR)} m³/h c/u`; document.getElementById('c_r_cuello_ret').textContent = txtR; document.getElementById('c_r_v_ret').textContent = `Vel: ${vRR.toFixed(1)} m/s`;
+            if (curTool === 'conductos') { folioData = { summary: `Caudal ${q} m³/h · Conducto ${dim} · ${nI} impulsiones (${txtI}) · ${nR} retornos (${txtR}).`, normText: 'Dimensionado aerodinámico de redes de conductos y difusión conforme a RITE y UNE-EN.', method: `Deq por fricción ${deqT.toFixed(1)} mm, por velocidad ${deqV.toFixed(1)} mm, fricción Darcy ${dpR.toFixed(2)} Pa/m.`, conclusion: flagV ? 'Sección ajustada al límite de velocidad acústica.' : 'Cumple límites de fricción y velocidad.', rows: [['Caudal tramo', `${q} m³/h`], ['Fabricación / Deq', `${dim} · ${deqR.toFixed(1)} mm`], ['Velocidad / Darcy', `${vR.toFixed(2)} m/s · ${dpR.toFixed(2)} Pa/m`], ['Impulsión / Retorno', `${nI} (${txtI}) · ${nR} (${txtR})`]] }; renderFolio(); }
+        }
+
+        function addClimaZone() { const tb = document.getElementById('cl_tbody'); const tr = document.createElement('tr'); tr.innerHTML = `<td><input type="text" value="Zona ${tb.children.length + 1}" oninput="calcClimatizacion()"></td><td><select onchange="applyClimaPreset(this)" class="cl-preset"><option value="100,65" selected>Oficinas</option><option value="120,80">Colegios</option><option value="150,90">Restaurante</option><option value="80,60">Residencial</option><option value="custom">Personalizado</option></select></td><td><input type="number" value="100" oninput="calcClimatizacion()" class="mono cl-area"></td><td><input type="number" value="100" oninput="markClimaCustom(this);calcClimatizacion();" class="mono cl-rf"></td><td><input type="number" value="65" oninput="markClimaCustom(this);calcClimatizacion();" class="mono cl-rc"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'cl_tbody',calcClimatizacion)">X</button></td>`; tb.appendChild(tr); calcClimatizacion(); }
+        function applyClimaPreset(sel) { if (sel.value === 'custom') return; const [rf, rc] = sel.value.split(','); const r = sel.closest('tr'); r.querySelector('.cl-rf').value = rf; r.querySelector('.cl-rc').value = rc; calcClimatizacion(); }
+        function markClimaCustom(inp) { inp.closest('tr').querySelector('.cl-preset').value = 'custom'; }
+        function calcClimatizacion() {
+            const sys = document.getElementById('cl_sistema').value, dtF = Math.max(0.5, (parseFloat(document.getElementById('cl_ret_f').value) || 12) - (parseFloat(document.getElementById('cl_imp_f').value) || 7)), dtC = Math.max(0.5, (parseFloat(document.getElementById('cl_imp_c').value) || 45) - (parseFloat(document.getElementById('cl_ret_c').value) || 40)), vMax = Math.max(0.1, parseFloat(document.getElementById('cl_vmax').value) || 1.5), sim = (parseFloat(document.getElementById('cl_sim').value) || 100) / 100;
+            let pFW = 0, pCW = 0; document.querySelectorAll('#cl_tbody tr').forEach(tr => { const a = parseFloat(tr.querySelector('.cl-area').value) || 0; pFW += a * (parseFloat(tr.querySelector('.cl-rf').value) || 0); pCW += a * (parseFloat(tr.querySelector('.cl-rc').value) || 0); });
+            const pFkW = (pFW / 1000) * sim, pCkW = (pCW / 1000) * sim, qF = (pFkW / (1.16 * dtF)) * (1000 / 3600), qC = (pCkW / (1.16 * dtC)) * (1000 / 3600), dF = Math.ceil(Math.sqrt((4 * (qF / 1000)) / (Math.PI * vMax)) * 1000), dC = Math.ceil(Math.sqrt((4 * (qC / 1000)) / (Math.PI * vMax)) * 1000), iner = Math.round(Math.max(pFkW, pCkW) * 15);
+            document.getElementById('cl_r_pf').textContent = `${pFkW.toFixed(1)} kW`; document.getElementById('cl_r_pc').textContent = `${pCkW.toFixed(1)} kW`; document.getElementById('cl_r_iner').textContent = `${iner} L`;
+            const b4 = document.getElementById('cl_box_4t'), b2 = document.getElementById('cl_box_2t');
+            if (sys === '4') { b4.classList.remove('hidden'); b2.classList.add('hidden'); document.getElementById('cl_r_qf').textContent = `${qF.toFixed(2)} l/s`; document.getElementById('cl_r_df').textContent = `Ø ${dF} mm`; document.getElementById('cl_r_qc').textContent = `${qC.toFixed(2)} l/s`; document.getElementById('cl_r_dc').textContent = `Ø ${dC} mm`; }
+            else { b4.classList.add('hidden'); b2.classList.remove('hidden'); document.getElementById('cl_r_qmax').textContent = `${Math.max(qF, qC).toFixed(2)} l/s`; document.getElementById('cl_r_dunico').textContent = `Ø ${Math.max(dF, dC)} mm`; }
+            if (curTool === 'climatizacion') { folioData = { summary: `Sistema ${sys} tubos · Frío ${pFkW.toFixed(1)} kW · Calor ${pCkW.toFixed(1)} kW · Inercia ${iner} L.`, normText: 'Cálculo multizona de redes hidráulicas conforme a RITE.', method: 'Cargas zonales con simultaneidad, caudales por ΔT y colectores a velocidad límite.', conclusion: `Depósito de inercia estimado de ${iner} L.`, rows: [['Potencia F/C', `${pFkW.toFixed(1)} / ${pCkW.toFixed(1)} kW`], ['Caudales F/C', `${qF.toFixed(2)} / ${qC.toFixed(2)} l/s`], ['Colectores', `Ø ${dF} / Ø ${dC} mm`], ['Inercia', `${iner} L`]] }; renderFolio(); }
+        }
+
+        function addBombaTramo() { const tb = document.getElementById('b_tbody_tramos'); const tr = document.createElement('tr'); tr.innerHTML = `<td><input type="number" step="0.01" value="10" oninput="calcBombas()" class="mono b-tramo"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'b_tbody_tramos',calcBombas)">X</button></td>`; tb.appendChild(tr); calcBombas(); }
+        function addBombaEquipo() { const tb = document.getElementById('b_tbody_eq'); const tr = document.createElement('tr'); tr.innerHTML = `<td><input type="text" value="Equipo" oninput="calcBombas()"></td><td><input type="number" step="0.01" value="1" oninput="calcBombas()" class="mono b-qf"></td><td><input type="number" step="0.01" value="1" oninput="calcBombas()" class="mono b-qc"></td><td><input type="number" value="1" oninput="calcBombas()" class="mono b-cant"></td><td><input type="number" value="100" oninput="calcBombas()" class="mono b-sim"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'b_tbody_eq',calcBombas)">X</button></td>`; tb.appendChild(tr); calcBombas(); }
+        function calcBombas() {
+            let sumT = 0; document.querySelectorAll('.b-tramo').forEach(i => sumT += parseFloat(i.value) || 0);
+            const lReal = sumT * (document.getElementById('b_ida_vuelta').checked ? 2 : 1);
+            let qF = 0, qC = 0; document.querySelectorAll('#b_tbody_eq tr').forEach(tr => { const u = parseFloat(tr.querySelector('.b-cant').value) || 1, s = (parseFloat(tr.querySelector('.b-sim').value) || 100) / 100; qF += (parseFloat(tr.querySelector('.b-qf').value) || 0) * u * s; qC += (parseFloat(tr.querySelector('.b-qc').value) || 0) * u * s; });
+            const pdc = parseFloat(document.getElementById('b_pdc_lin').value) || 0, fAcc = parseFloat(document.getElementById('b_f_acc').value) || 1.35, hGeom = parseFloat(document.getElementById('b_h_geom').value) || 0, isOpen = document.getElementById('b_circuito').value === 'abierto', eqF = parseFloat(document.getElementById('b_p_eq_f').value) || 0, eqC = parseFloat(document.getElementById('b_p_eq_c').value) || 0, ext = (parseFloat(document.getElementById('b_p_extra').value) || 0) + (isOpen ? hGeom : 0), pTub = lReal * pdc, pAcc = lReal * fAcc * pdc, totF = pTub + pAcc + eqF + ext, totC = pTub + pAcc + eqC + ext;
+            const pct = Math.min(100, Math.max(8, (Math.max(totF, totC) / 45) * 100)), gBar = document.getElementById('b_gauge_bar');
+            gBar.style.width = `${pct}%`; gBar.style.background = isOpen ? 'var(--warn)' : 'var(--ok)';
+            document.getElementById('b_gauge_txt').textContent = isOpen ? `Abierto (+${hGeom} m geom.)` : 'Cerrado (altura compensada)';
+            document.getElementById('b_r_tot_f').textContent = `${totF.toFixed(2)} m.c.a`; document.getElementById('b_r_meta_f').textContent = `Q: ${qF.toFixed(3)} m³/h · Tub+Acc: ${(pTub+pAcc).toFixed(2)}`;
+            document.getElementById('b_r_tot_c').textContent = `${totC.toFixed(2)} m.c.a`; document.getElementById('b_r_meta_c').textContent = `Q: ${qC.toFixed(3)} m³/h · Tub+Acc: ${(pTub+pAcc).toFixed(2)}`;
+            if (curTool === 'bombas') { folioData = { summary: `Frío ${totF.toFixed(2)} m.c.a (${qF.toFixed(2)} m³/h) · Calor ${totC.toFixed(2)} m.c.a (${qC.toFixed(2)} m³/h).`, normText: 'Evaluación de pérdidas hidráulicas y altura manométrica según RITE.', method: `Longitud efectiva ${lReal.toFixed(2)} m, fricción lineal y accesorios, pérdida de equipos y ${isOpen ? 'altura geométrica' : 'circuito cerrado'}.`, conclusion: 'Altura manométrica verificada.', rows: [['Long. efectiva', `${lReal.toFixed(2)} m`], ['Tub. + acc.', `${(pTub+pAcc).toFixed(2)} m.c.a`], ['Bomba frío', `${qF.toFixed(2)} m³/h · ${totF.toFixed(2)} m.c.a`], ['Bomba calor', `${qC.toFixed(2)} m³/h · ${totC.toFixed(2)} m.c.a`]] }; renderFolio(); }
+        }
+
+        function addVentZone() { const tb = document.getElementById('v_tbody'); const tr = document.createElement('tr'); tr.innerHTML = `<td><input type="text" value="Zona ${tb.children.length + 1}" oninput="calcVentilacion()" class="v-name"></td><td><select onchange="applyVentPreset(this)" class="v-preset"><option value="10,12.5" selected>Oficinas</option><option value="1.5,8">Restaurante</option><option value="3,8">Comercial</option><option value="custom">Custom</option></select></td><td><input type="number" value="50" oninput="recalcVentOcup(this);calcVentilacion();" class="mono v-area"></td><td><input type="number" value="5" oninput="markVentCustom(this);calcVentilacion();" class="mono v-ocup"></td><td><input type="number" step="0.5" value="12.5" oninput="markVentCustom(this);calcVentilacion();" class="mono v-lsp"></td><td><select onchange="calcVentilacion()" class="v-tipo-imp"><option value="circ" selected>Circ.</option><option value="cuad">Cuad.</option><option value="rej">Rej.</option></select></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'v_tbody',calcVentilacion)">X</button></td>`; tb.appendChild(tr); calcVentilacion(); }
+        function applyVentPreset(sel) { if (sel.value === 'custom') return; const [rA, lsp] = sel.value.split(','); const r = sel.closest('tr'); r.querySelector('.v-ocup').value = Math.ceil((parseFloat(r.querySelector('.v-area').value) || 0) / parseFloat(rA)); r.querySelector('.v-lsp').value = lsp; }
+        function recalcVentOcup(inp) { const s = inp.closest('tr').querySelector('.v-preset'); if (s.value !== 'custom') applyVentPreset(s); }
+        function markVentCustom(inp) { inp.closest('tr').querySelector('.v-preset').value = 'custom'; }
+        function calcVentilacion() {
+            let sum = 0; const rRet = (parseFloat(document.getElementById('v_ratio_ret').value) || 90) / 100, mrg = 1 + ((parseFloat(document.getElementById('v_margen').value) || 5) / 100), vImp = Math.max(0.2, parseFloat(document.getElementById('v_v_imp').value) || 2.5), vRet = Math.max(0.2, parseFloat(document.getElementById('v_v_ret').value) || 2.0), maxI = Math.max(1, parseFloat(document.getElementById('v_max_imp').value) || 400), maxR = Math.max(1, parseFloat(document.getElementById('v_max_ret').value) || 800), zBox = document.getElementById('v_r_zones'); zBox.innerHTML = '';
+            document.querySelectorAll('#v_tbody tr').forEach(tr => { const nom = tr.querySelector('.v-name').value || 'Zona', ocu = parseFloat(tr.querySelector('.v-ocup').value) || 0, lsp = parseFloat(tr.querySelector('.v-lsp').value) || 0, tImp = tr.querySelector('.v-tipo-imp').value, qI = Math.round(ocu * lsp * 3.6), qR = Math.round(qI * rRet); sum += qI; const nI = qI > 0 ? Math.ceil(qI / maxI) : 0, aI = nI > 0 ? ((qI / nI) / 3600) / vImp : 0; let szI = '--'; if (aI > 0) { if (tImp === 'circ') { const d = DIAM_VENT.find(x => x >= Math.sqrt(4 * aI / Math.PI) * 1000) || 200; szI = `Ø ${d} mm`; } else if (tImp === 'cuad') { const l = Math.max(50, Math.ceil(Math.sqrt(aI) * 1000 / 50) * 50); szI = `${l}x${l} mm`; } else { const h = Math.max(50, Math.ceil(Math.sqrt(aI * 1e6 / 2) / 50) * 50); szI = `${h*2}x${h} mm`; } } const nR = qR > 0 ? Math.ceil(qR / maxR) : 0, aR = nR > 0 ? ((qR / nR) / 3600) / vRet : 0, hR = aR > 0 ? Math.max(50, Math.ceil(Math.sqrt(aR * 1e6 / 2) / 50) * 50) : 0, szR = hR > 0 ? `${hR*2}x${hR} mm` : '--'; zBox.innerHTML += `<div class="metric"><div class="metric-lbl" style="color:var(--ok);">${nom}</div><div class="metric-val mono">${qI} / ${qR} m³/h</div><div class="metric-sub mono">Imp: ${nI} (${szI}) · Ret: ${nR} (${szR})</div></div>`; });
+            const qID = Math.round(sum * mrg), qRD = Math.round(qID * rRet), lC = qID > 0 ? Math.max(50, Math.ceil(Math.sqrt(((qID / 3600) / 5) / 2) * 1000 / 50) * 50) : 0, cStr = qID > 0 ? `${lC*2}x${lC} mm` : '--';
+            document.getElementById('v_r_qimp').textContent = `${qID} m³/h`; document.getElementById('v_r_qret').textContent = `${qRD} m³/h`; document.getElementById('v_r_cond').textContent = cStr;
+            if (curTool === 'ventilacion') { folioData = { summary: `UTA impulsión ${qID} m³/h · Retorno ${qRD} m³/h · Conducto ${cStr}.`, normText: 'Caudales de ventilación y difusión conforme a RITE y CTE DB-HS3.', method: 'Suma de caudales por zona con margen de UTA y reparto de terminales.', conclusion: 'Caudales de diseño listos para selección de UTA.', rows: [['Q. Impulsión UTA', `${qID} m³/h`], ['Q. Retorno UTA', `${qRD} m³/h`], ['Conducto (5 m/s)', cStr]] }; renderFolio(); }
+        }
+
+        function syncAeroVol() { const s = document.getElementById('a_dt'), v = s.options[s.selectedIndex].getAttribute('data-vol'); if (v) document.getElementById('a_vol_red').value = v; }
+        function calcAerotermia() {
+            const area = parseFloat(document.getElementById('a_area').value) || 0, nViv = Math.max(1, parseFloat(document.getElementById('a_nviv').value) || 1), dem = parseFloat(document.getElementById('a_dem').value) || 55, dt = Math.max(0.5, parseFloat(document.getElementById('a_dt').value) || 5), pMinIn = parseFloat(document.getElementById('a_pmin').value), nPax = parseFloat(document.getElementById('a_npax').value) || 0, lPax = parseFloat(document.getElementById('a_lpax').value) || 28, vRed = parseFloat(document.getElementById('a_vol_red').value) || 1.5;
+            const aTot = area * nViv, pTer = (aTot * dem) / 1000, qLh = (pTer / (1.16 * dt)) * 1000, dTub = Math.ceil(Math.sqrt((4 * (qLh / 3600000)) / (Math.PI * 1.5)) * 1000), iner = Math.ceil((isNaN(pMinIn) ? pTer : pMinIn) * 15), dSep = Math.ceil(dTub * 3), vasoC = Math.ceil((iner + aTot * vRed) * 0.025 * 3), demAcs = nViv * nPax * lPax, volAcs = Math.ceil(demAcs * 0.8), vasoAcs = Math.ceil(volAcs * 0.025 * 3);
+            document.getElementById('a_r_pot').textContent = `${pTer.toFixed(2)} kW`; document.getElementById('a_r_meta1').textContent = `${Math.round(qLh)} L/h · Ø ${dTub} mm · COP4 ${(pTer/4).toFixed(2)} kW`; document.getElementById('a_r_iner').textContent = `${iner} L`; document.getElementById('a_r_meta2').textContent = `Sep. Ø ${dSep} mm · Vaso ${vasoC} L`; document.getElementById('a_r_acs').textContent = `${volAcs} L`; document.getElementById('a_r_meta3').textContent = `Dem. ${demAcs} L/d · Vaso ${vasoAcs} L`;
+            if (curTool === 'aerotermia') { folioData = { summary: `Potencia ${pTer.toFixed(2)} kW · Inercia ${iner} L · ACS ${volAcs} L.`, normText: 'Sala de máquinas, inercia, expansión y ACS conforme a RITE y CTE DB-HE4.', method: 'Demanda térmica, caudal primario, separación 3D y acumulación ACS.', conclusion: 'Sala de máquinas dimensionada.', rows: [['Potencia / COP4', `${pTer.toFixed(2)} / ${(pTer/4).toFixed(2)} kW`], ['Inercia / Vaso', `${iner} L / ${vasoC} L`], ['ACS / Vaso', `${volAcs} L / ${vasoAcs} L`]] }; renderFolio(); }
+        }
+
+        function addElecRow() { const tb = document.getElementById('e_tbody'); const tr = document.createElement('tr'); tr.innerHTML = `<td><input type="text" value="Bomba" oninput="calcElectricidad()" class="e-name"></td><td><input type="number" step="0.01" value="10" oninput="calcElectricidad()" class="mono e-pot"></td><td><input type="number" step="0.01" value="1" oninput="calcElectricidad()" class="mono e-cop"></td><td><select onchange="calcElectricidad()" class="mono e-volt"><option value="400">400V</option><option value="230" selected>230V</option></select></td><td><input type="number" value="15" oninput="calcElectricidad()" class="mono e-long"></td><td><button type="button" class="btn-mini-del" onclick="delRow(this,'e_tbody',calcElectricidad)">X</button></td>`; tb.appendChild(tr); calcElectricidad(); }
+        function getSecAmp(a) { return (CABLEADO.find(c => c.imax >= a) || CABLEADO[CABLEADO.length - 1]).sec; }
+        function getSecSec(s) { return (CABLEADO.find(c => c.sec >= s) || CABLEADO[CABLEADO.length - 1]).sec; }
+        function getRend(s) { return (CABLEADO.find(c => c.sec >= s) || CABLEADO[CABLEADO.length - 1]).hm; }
+        function getTierra(s) { return s <= 16 ? s : (s <= 35 ? 16 : getSecSec(s / 2)); }
+        function fmtMang(s, t, v) { const mono = Number(v) === 230; if (s <= 10) return `${mono ? '3G' : '5G'} ${s} mm²`; if (s === t) return `${mono ? '3' : '5'}x(1x${s}) mm²`; return `${mono ? '2' : '4'}x(1x${s}) + 1x(1x${t}) TT mm²`; }
+        function calcElectricidad() {
+            const cos = Math.max(0.1, parseFloat(document.getElementById('e_cosphi').value) || 0.84), fI = Math.max(0.1, parseFloat(document.getElementById('e_fimax').value) || 1.27), mM = Math.max(0.1, parseFloat(document.getElementById('e_mmag').value) || 1.0), pH = parseFloat(document.getElementById('e_precioh').value) || 26.5;
+            let pTot = 0, iTot = 0, lTot = 0, hTot = 0; const box = document.getElementById('e_r_lines'); box.innerHTML = '';
+            document.querySelectorAll('#e_tbody tr').forEach(tr => { const nom = tr.querySelector('.e-name').value || 'Equipo', pEl = (parseFloat(tr.querySelector('.e-pot').value) || 0) / Math.max(0.05, parseFloat(tr.querySelector('.e-cop').value) || 1), v = parseInt(tr.querySelector('.e-volt').value, 10), l = parseFloat(tr.querySelector('.e-long').value) || 0, imax = v === 230 ? ((pEl * 1000) / (230 * cos)) * fI : ((pEl * 1000) / (1.732 * 400 * cos)) * fI, mag = MAGNETOS.find(m => m >= imax * mM) || 630, difA = DIFERENCIALES.find(d => d >= mag) || 630, dif = `${difA}A / ${(v === 400 || mag > 32) ? '300mA' : '30mA'}`, sF = getSecAmp(mag), sT = getTierra(sF), mang = fmtMang(sF, sT, v), h = l * getRend(sF) * (v === 230 ? 3 : 5); pTot += pEl; iTot += imax; lTot += l; hTot += h; box.innerHTML += `<div class="metric"><div class="metric-lbl" style="color:#fbbf24;">${nom} (${v}V)</div><div class="metric-val mono">${mag}A · ${dif}</div><div class="metric-sub mono">${imax.toFixed(1)}A · ${mang}</div></div>`; });
+            const aF = getSecAmp(iTot * mM), aco = fmtMang(aF, getTierra(aF), 400), coste = hTot * pH;
+            document.getElementById('e_r_aco').textContent = aco; document.getElementById('e_r_meta_cuadro').textContent = `${pTot.toFixed(2)} kW · ${iTot.toFixed(1)} A`; document.getElementById('e_r_coste').textContent = `${coste.toFixed(2)} €`; document.getElementById('e_r_meta_obra').textContent = `${lTot.toFixed(1)} m · ${hTot.toFixed(1)} h`;
+            if (curTool === 'electricidad') { folioData = { summary: `Potencia ${pTot.toFixed(2)} kW · I. máx. ${iTot.toFixed(1)} A · Acometida ${aco} · Montaje ${coste.toFixed(2)} €.`, normText: 'Dimensionado de líneas y protecciones conforme al REBT.', method: 'I_max, magnetotérmico, diferencial, bandeja E-F y horas de tendido.', conclusion: 'Cuadro y tiradas verificados.', rows: [['Potencia / I. máx.', `${pTot.toFixed(2)} kW / ${iTot.toFixed(1)} A`], ['Acometida', aco], ['Montaje', `${hTot.toFixed(1)} h · ${coste.toFixed(2)} €`]] }; renderFolio(); }
+        }
+
+        function initCycleTimer() {
+            const cycle = 7 * 24 * 3600 * 1000, el = document.getElementById('timer7d');
+            const tick = () => { const rem = cycle - (Date.now() % cycle), d = Math.floor(rem / 864e5), h = Math.floor((rem / 36e5) % 24), m = Math.floor((rem / 6e4) % 60), s = Math.floor((rem / 1e3) % 60), p = n => String(n).padStart(2, '0'); el.textContent = `${p(d)}d ${p(h)}h ${p(m)}m ${p(s)}s`; };
+            tick(); setInterval(tick, 1000);
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/POCKET-HVAC/sw.js').catch(() => {});
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCycleTimer();
+            calcConductos(); calcClimatizacion(); calcBombas(); calcVentilacion(); calcAerotermia(); calcElectricidad();
+            selectTool('conductos');
+            setTimeout(hideSplash, 900);
+        });
+    </script>
+</body>
+</html>
